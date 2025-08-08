@@ -1,0 +1,6 @@
+# TypeScript Guidelines
+
+- Maintain strict typing throughout the codebase
+- Prefer interface over type for object definitions
+- Use proper generic constraints when needed
+- Avoid type assertions unless absolutely necessary

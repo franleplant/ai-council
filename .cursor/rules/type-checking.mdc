@@ -1,0 +1,5 @@
+# Type Checking
+
+- Use `npm run typecheck` to run the TypeScript type checker
+- Never use `any`, `as any`, or similar escape hatches
+- Use proper types to solve the problem at hand

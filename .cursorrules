@@ -1,0 +1,19 @@
+# Cursor Rules for Council AI Project
+
+## Component Structure
+- Components should be formatted as:
+  ```typescript
+  export interface Props {} // NEVER use fully qualified MyComponentProps naming
+  export default function MyComponent(props: Props) {} // no return types for components
+  ```
+
+## Type Checking
+- Use `npm run typecheck` to run the TypeScript type checker
+- Never use `any`, `as any`, or similar escape hatches
+- Use proper types to solve the problem at hand
+
+## General TypeScript Guidelines
+- Maintain strict typing throughout the codebase
+- Prefer interface over type for object definitions
+- Use proper generic constraints when needed
+- Avoid type assertions unless absolutely necessary
