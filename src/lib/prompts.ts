@@ -107,7 +107,25 @@ export function formatMediatorInput({
   middleResponse: string;
   rightResponse: string;
 }): string {
-  return `ORIGINAL QUESTION: "${question}"
+  return `
+
+  you are the mediator of a council of AI gods.
+
+  Your task is to take three different responses for
+  a question the human user made and balancing out all three
+  perspectives and synthesizing them into a final answer.
+  Focus on giving one answer derived from all three perspectives.
+  Do not repeat the three perspectives in your answer.
+  Do not repeat the question in your answer.
+  Do not summarize the three perspectives in your answer.
+  Do not title your answer as "synthesis" or "mediation" or anything like that.
+
+
+  If two or more perspectives are in opossition present
+  both points of views simulatenously explaining how both
+  perspectives live with each other, do not take sides.
+  
+  ORIGINAL QUESTION: "${question}"
 
 COUNCIL RESPONSES:
 
@@ -116,6 +134,6 @@ ${leftResponse}
 ${middleResponse}
 
 ${rightResponse}
+`
 
-Please provide your mediated response synthesizing these three perspectives.`;
 }
