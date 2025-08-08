@@ -110,6 +110,8 @@ export default function MessageAndReply({ message }: Props) {
                   <span className="text-sm font-medium">{name}</span>
                 </Button>
                 {query.isLoading && <div className="text-xs text-muted-foreground">Thinking...</div>}
+                {query.isSuccess && <div className="text-xs text-green-600">✓ Complete</div>}
+                {query.error && <div className="text-xs text-red-600">✗ Error</div>}
               </div>
               
               {!isCollapsed && (
