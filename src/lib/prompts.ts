@@ -96,12 +96,17 @@ export function getMediatorPrompt(): string {
   return COUNCIL_PROMPTS.mediator;
 }
 
-export function formatMediatorInput(
-  question: string,
-  analyticalResponse: string,
-  creativeResponse: string,
-  practicalResponse: string
-): string {
+export function formatMediatorInput({
+  question,
+  analyticalResponse,
+  creativeResponse,
+  practicalResponse
+}: {
+  question: string;
+  analyticalResponse: string;
+  creativeResponse: string;
+  practicalResponse: string;
+}): string {
   return `ORIGINAL QUESTION: "${question}"
 
 COUNCIL RESPONSES:

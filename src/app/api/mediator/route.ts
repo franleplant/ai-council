@@ -34,12 +34,12 @@ export async function POST(request: NextRequest) {
 
     const model = openRouterClient.getModelForRole('mediator');
     const systemPrompt = getMediatorPrompt();
-    const userPrompt = formatMediatorInput(
+    const userPrompt = formatMediatorInput({
       question,
       analyticalResponse,
       creativeResponse,
       practicalResponse
-    );
+    });
 
     const mediatorResponse = await openRouterClient.generateResponse(model, [
       { role: 'system', content: systemPrompt },

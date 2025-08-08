@@ -1,0 +1,10 @@
+# Function Arguments
+
+- Functions with more than 2 arguments should accept a single object argument
+- This improves readability and makes function calls self-documenting
+- Makes it easier to add optional parameters without breaking existing calls
+- Examples:
+  - ✅ `function createUser({ name, email, age }: { name: string; email: string; age: number })`
+  - ❌ `function createUser(name: string, email: string, age: number)`
+  - ✅ `function processData({ input, options, callback }: ProcessDataArgs)`
+  - ❌ `function processData(input: string, options: Options, callback: Function)`

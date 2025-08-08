@@ -1,0 +1,9 @@
+# Array Syntax
+
+- Always use `Array<T>` syntax instead of `T[]`
+- This applies to all type definitions, function parameters, and return types
+- Examples:
+  - ✅ `Array<string>` 
+  - ❌ `string[]`
+  - ✅ `Array<{ id: string; name: string }>`
+  - ❌ `{ id: string; name: string }[]`

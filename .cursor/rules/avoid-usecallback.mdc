@@ -1,0 +1,9 @@
+# Avoid useCallback
+
+- Do not use `useCallback` unless absolutely necessary for performance optimization
+- Only use when:
+  - Passing callbacks to expensive child components that are memoized with `React.memo`
+  - The callback is a dependency of other hooks and needs referential stability
+  - Proven performance issues exist without it
+- Default to regular functions - they're simpler and easier to understand
+- React's reconciliation is very efficient and premature optimization often adds complexity without benefit
