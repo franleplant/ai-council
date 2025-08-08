@@ -2,7 +2,7 @@
 
 import { useState, useRef, useEffect } from "react";
 import { ScrollArea } from "@/components/ui/scroll-area";
-import { QuestionInput } from "@/components/question-input";
+import QuestionInput from "@/components/question-input";
 import ChatMessage from "@/components/chat-message";
 import { useCouncilQuery, useMediatorQuery } from "@/lib/hooks/use-council";
 import type { ChatMessage as ChatMessageType, CouncilSession } from "@/types";

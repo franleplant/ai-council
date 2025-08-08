@@ -3,17 +3,16 @@
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
-import { Card } from "@/components/ui/card";
 import { Send } from "lucide-react";
 import { LoadingSpinner } from "@/components/ui/loading-spinner";
 
-interface QuestionInputProps {
+export interface Props {
   onSubmit: (question: string) => void;
   isLoading?: boolean;
   disabled?: boolean;
 }
 
-export function QuestionInput({ onSubmit, isLoading = false, disabled = false }: QuestionInputProps) {
+export default function QuestionInput({ onSubmit, isLoading = false, disabled = false }: Props) {
   const [question, setQuestion] = useState("");
 
   const handleSubmit = () => {
@@ -31,44 +30,32 @@ export function QuestionInput({ onSubmit, isLoading = false, disabled = false }:
   };
 
   return (
-    <Card className="p-2">
-      <div className="space-y-4">
-        <div>
-          <Textarea
-            id="question"
-            placeholder="Enter your question here... The council will provide analytical, creative, and practical perspectives, then the mediator will synthesize their responses."
-            value={question}
-            onChange={(e) => setQuestion(e.target.value)}
-            onKeyDown={handleKeyDown}
-            disabled={disabled}
-            rows={4}
-            className="resize-none"
-          />
-        </div>
-        
-        <div className="flex items-center justify-between">
-          <p className="text-xs text-muted-foreground">
-            Press Cmd+Enter (Mac) or Ctrl+Enter (Windows) to submit
-          </p>
-          <Button
-            onClick={handleSubmit}
-            disabled={!question.trim() || isLoading || disabled}
-            className="min-w-[120px]"
-          >
-            {isLoading ? (
-              <>
-                <LoadingSpinner size="sm" className="mr-2" />
-                Consulting...
-              </>
-            ) : (
-              <>
-                <Send className="h-4 w-4 mr-2" />
-                Ask Council
-              </>
-            )}
-          </Button>
-        </div>
-      </div>
-    </Card>
+    <div className="flex items-end gap-2 p-3 border rounded-lg bg-background shadow-sm">
+      <Textarea
+        placeholder="Ask the council a question..."
+        value={question}
+        onChange={(e) => setQuestion(e.target.value)}
+        onKeyDown={handleKeyDown}
+        disabled={disabled}
+        rows={2}
+        className="resize-none border-0 shadow-none focus-visible:ring-0 p-2 min-h-[36px] max-h-[120px] text-sm"
+        style={{ 
+          scrollbarWidth: 'thin',
+          scrollbarColor: 'rgba(155, 155, 155, 0.5) transparent' 
+        }}
+      />
+      <Button
+        onClick={handleSubmit}
+        disabled={!question.trim() || isLoading || disabled}
+        size="sm"
+        className="h-8 w-8 p-0 flex-shrink-0"
+      >
+        {isLoading ? (
+          <LoadingSpinner size="sm" />
+        ) : (
+          <Send className="h-3 w-3" />
+        )}
+      </Button>
+    </div>
   );
 }
