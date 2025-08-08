@@ -186,11 +186,8 @@ export default function ChatInterface({ className }: Props) {
     <div className={`${className} flex flex-col h-full`}>
       {/* Header */}
       <div className="flex-shrink-0 border-b bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60">
-        <div className="p-6">
-          <h1 className="text-2xl font-bold tracking-tight">Council AI</h1>
-          <p className="text-muted-foreground">
-            Get comprehensive perspectives from three AI council members synthesized into balanced recommendations.
-          </p>
+        <div className="px-6 py-3">
+          <h1 className="text-lg font-semibold tracking-tight">Council AI</h1>
         </div>
       </div>
 
