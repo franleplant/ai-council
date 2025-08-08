@@ -5,13 +5,12 @@ import { ScrollArea } from "@/components/ui/scroll-area";
 import QuestionInput from "@/components/question-input";
 import MessageAndReply from "@/components/message-and-reply";
 
-// Simple message type
-interface Message {
+// Only store user messages - everything else is derived
+interface UserMessage {
   id: string;
   text: string;
   date: Date;
-  type: 'user' | 'council' | 'mediator';
-  member?: string; // for council messages
+  type: 'user';
 }
 
 export interface Props {
@@ -19,7 +18,7 @@ export interface Props {
 }
 
 export default function ChatInterface({ className }: Props) {
-  const [messages, setMessages] = useState<Array<Message>>([]);
+  const [messages, setMessages] = useState<Array<UserMessage>>([]);
   const scrollAreaRef = useRef<HTMLDivElement>(null);
 
   // Auto-scroll to bottom when messages change
@@ -35,51 +34,15 @@ export default function ChatInterface({ className }: Props) {
   }, [messages]);
 
   const handleQuestionSubmit = (question: string) => {
-    const questionId = Date.now().toString();
-    
-    // Add user message
-    const userMessage: Message = {
-      id: `user-${questionId}`,
+    // Only add user message - council and mediator are derived from streaming queries
+    const userMessage: UserMessage = {
+      id: `user-${Date.now()}`,
       text: question,
       date: new Date(),
       type: 'user',
     };
-    
-    // Add council messages (they'll handle their own streaming)
-    const councilMessages: Array<Message> = [
-      {
-        id: `council-analytical-${questionId}`,
-        text: '', // Will be populated by streaming
-        date: new Date(),
-        type: 'council',
-        member: 'analytical',
-      },
-      {
-        id: `council-creative-${questionId}`,
-        text: '', // Will be populated by streaming
-        date: new Date(),
-        type: 'council',
-        member: 'creative',
-      },
-      {
-        id: `council-practical-${questionId}`,
-        text: '', // Will be populated by streaming
-        date: new Date(),
-        type: 'council',
-        member: 'practical',
-      },
-    ];
-    
-    // Add mediator message (will be shown when council completes)
-    const mediatorMessage: Message = {
-      id: `mediator-${questionId}`,
-      text: '', // Will be populated by streaming
-      date: new Date(),
-      type: 'mediator',
-    };
 
-    // Add all messages to the array
-    setMessages(prev => [...prev, userMessage, ...councilMessages, mediatorMessage]);
+    setMessages(prev => [...prev, userMessage]);
   };
 
   return (
