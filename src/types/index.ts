@@ -1,10 +1,15 @@
 import type { CouncilMember } from '@/lib/config';
 
-export interface Message {
+export interface ChatMessage {
   id: string;
   content: string;
   role: 'user' | 'assistant';
   timestamp: Date;
+  type: 'user-question' | 'council-response' | 'mediator-response';
+  member?: CouncilMember;
+  isLoading?: boolean;
+  error?: string;
+  isCollapsed?: boolean;
 }
 
 export interface CouncilResponse {
@@ -30,7 +35,7 @@ export interface CouncilSession {
 }
 
 export interface ChatState {
-  messages: Message[];
+  messages: ChatMessage[];
   currentSession?: CouncilSession;
   isLoading: boolean;
   error?: string;
