@@ -66,9 +66,9 @@ export default function MessageAndReply({ message }: Props) {
   });
 
   const councilMembers = [
-    { id: 'left', query: leftQuery, name: 'Left Council', avatar: 'L', color: 'bg-blue-500' },
-    { id: 'middle', query: middleQuery, name: 'Middle Council', avatar: 'M', color: 'bg-purple-500' },
-    { id: 'right', query: rightQuery, name: 'Right Council', avatar: 'R', color: 'bg-green-500' },
+    { id: 'left', query: leftQuery, name: 'Cassius – The Strategist', avatar: 'C', color: 'bg-blue-500' },
+    { id: 'middle', query: middleQuery, name: 'Octavia – The Diplomat', avatar: 'O', color: 'bg-purple-500' },
+    { id: 'right', query: rightQuery, name: 'Severus – The Enforcer', avatar: 'S', color: 'bg-green-500' },
   ];
 
   return (
@@ -139,11 +139,11 @@ export default function MessageAndReply({ message }: Props) {
       {/* Mediator Response - Show immediately, but only stream when council is complete */}
       <div className="flex gap-3 py-2">
         <div className="flex-shrink-0 w-8 h-8 bg-gradient-to-r from-blue-500 to-purple-500 text-white rounded-full flex items-center justify-center text-sm font-medium">
-          M
+          A
         </div>
         <div className="flex-1 min-w-0">
           <div className="mb-1">
-            <span className="text-sm font-medium">Mediator Response</span>
+            <span className="text-sm font-medium">Aurelius – The Meditant</span>
             {mediatorQuery.isLoading && <span className="text-xs text-muted-foreground ml-2">Synthesizing...</span>}
           </div>
           

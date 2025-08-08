@@ -19,25 +19,25 @@ export interface Props {
 
 const memberConfig = {
   left: {
-    title: "Left Council",
+    title: "Cassius – The Strategist",
     icon: Brain,
     color: "bg-blue-100 text-blue-800 dark:bg-blue-900 dark:text-blue-200",
     avatarColor: "bg-blue-500",
-    fallback: "L",
+    fallback: "C",
   },
   middle: {
-    title: "Middle Council", 
+    title: "Octavia – The Diplomat", 
     icon: Lightbulb,
     color: "bg-purple-100 text-purple-800 dark:bg-purple-900 dark:text-purple-200",
     avatarColor: "bg-purple-500",
-    fallback: "M",
+    fallback: "O",
   },
   right: {
-    title: "Right Council",
+    title: "Severus – The Enforcer",
     icon: Wrench,
     color: "bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-200", 
     avatarColor: "bg-green-500",
-    fallback: "R",
+    fallback: "S",
   },
 } as const;
 

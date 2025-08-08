@@ -15,28 +15,28 @@ interface CouncilMemberCardProps {
 
 const memberConfig = {
   left: {
-    title: "Left Council",
-    description: "Logical, methodical, evidence-based analysis",
+    title: "Cassius – The Strategist",
+    description: "Sharp-minded strategist embodying cunning and tactical foresight",
     icon: Brain,
     color: "bg-blue-100 text-blue-800",
     avatarColor: "bg-blue-500",
-    fallback: "L",
+    fallback: "C",
   },
   middle: {
-    title: "Middle Council", 
-    description: "Innovative, imaginative, holistic perspectives",
+    title: "Octavia – The Diplomat", 
+    description: "Skilled negotiator symbolizing loyalty and political wisdom",
     icon: Lightbulb,
     color: "bg-purple-100 text-purple-800",
     avatarColor: "bg-purple-500",
-    fallback: "M",
+    fallback: "O",
   },
   right: {
-    title: "Right Council",
-    description: "Actionable, realistic, implementable solutions",
+    title: "Severus – The Enforcer",
+    description: "Disciplined leader standing for decisive action and resilience",
     icon: Wrench,
     color: "bg-green-100 text-green-800", 
     avatarColor: "bg-green-500",
-    fallback: "R",
+    fallback: "S",
   },
 } as const;
 

@@ -50,7 +50,7 @@ export default function ChatInterface({ className }: Props) {
       {/* Header */}
       <div className="flex-shrink-0 border-b bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60">
         <div className="px-6 py-3">
-          <h1 className="text-lg font-semibold tracking-tight">Council AI</h1>
+          <h1 className="text-lg font-semibold tracking-tight">The Council</h1>
         </div>
       </div>
 
@@ -62,10 +62,11 @@ export default function ChatInterface({ className }: Props) {
               {messages.length === 0 ? (
                 <div className="text-center text-muted-foreground py-12">
                   <div className="space-y-2">
-                    <h3 className="text-lg font-medium">Welcome to Council AI</h3>
+                    <h3 className="text-lg font-medium">Welcome to the Council</h3>
                     <p className="text-sm max-w-md mx-auto">
-                      Ask any question and get insights from three specialized AI perspectives:
-                      analytical reasoning, creative synthesis, and practical problem-solving.
+                      Ask any question and receive wisdom from the legendary AI council:
+                      Cassius the Strategist, Octavia the Diplomat, and Severus the Enforcer,
+                      with final guidance from Aurelius the Meditant.
                     </p>
                   </div>
                 </div>
