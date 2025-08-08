@@ -10,14 +10,14 @@ export async function POST(request: NextRequest) {
       return new Response('Question is required and must be a string', { status: 400 });
     }
 
-    const model = openRouterClient.getModelForRole('analytical');
-    const systemPrompt = getCouncilPrompt('analytical');
+    const model = openRouterClient.getModelForRole('right');
+    const systemPrompt = getCouncilPrompt('right');
 
     const stream = await openRouterClient.generateStreamResponse(model, [
       { role: 'system', content: systemPrompt },
       { role: 'user', content: question }
     ], {
-      temperature: 0.3,
+      temperature: 0.7,
       maxTokens: 1500
     });
 
@@ -29,7 +29,7 @@ export async function POST(request: NextRequest) {
           // Send initial metadata
           const metadata = JSON.stringify({
             type: 'metadata',
-            member: 'analytical',
+            member: 'practical',
             timestamp: new Date().toISOString()
           });
           controller.enqueue(encoder.encode(`data: ${metadata}\n\n`));
@@ -70,7 +70,7 @@ export async function POST(request: NextRequest) {
     });
 
   } catch (error) {
-    console.error('Analytical Streaming API Error:', error);
+    console.error('Practical Streaming API Error:', error);
     return new Response('Internal server error', { status: 500 });
   }
 }

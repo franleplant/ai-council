@@ -15,7 +15,7 @@ export async function POST(request: NextRequest) {
     }
 
     // Generate responses from all three council members in parallel
-    const councilMembers: CouncilMember[] = ['analytical', 'creative', 'practical'];
+    const councilMembers: CouncilMember[] = ['left', 'middle', 'right'];
     
     const councilPromises = councilMembers.map(async (member) => {
       try {
@@ -26,7 +26,7 @@ export async function POST(request: NextRequest) {
           { role: 'system', content: systemPrompt },
           { role: 'user', content: question }
         ], {
-          temperature: member === 'creative' ? 0.9 : member === 'analytical' ? 0.3 : 0.7,
+          temperature: member === 'middle' ? 0.9 : member === 'left' ? 0.3 : 0.7,
           maxTokens: 1500
         });
 

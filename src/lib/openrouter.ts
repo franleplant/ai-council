@@ -79,9 +79,9 @@ export class OpenRouterClient {
     }
     
     const roleToIndex: Record<CouncilMember, number> = {
-      analytical: 0,
-      creative: 1,
-      practical: 2,
+      left: 0,
+      middle: 1,
+      right: 2,
     };
     
     return config.models.council[roleToIndex[role as CouncilMember]];

@@ -21,11 +21,11 @@ export async function POST(request: NextRequest) {
     }
 
     // Extract responses by member type
-    const analyticalResponse = councilResponses.find(r => r.member === 'analytical')?.content || '';
-    const creativeResponse = councilResponses.find(r => r.member === 'creative')?.content || '';
-    const practicalResponse = councilResponses.find(r => r.member === 'practical')?.content || '';
+    const leftResponse = councilResponses.find(r => r.member === 'left')?.content || '';
+    const middleResponse = councilResponses.find(r => r.member === 'middle')?.content || '';
+    const rightResponse = councilResponses.find(r => r.member === 'right')?.content || '';
 
-    if (!analyticalResponse || !creativeResponse || !practicalResponse) {
+    if (!leftResponse || !middleResponse || !rightResponse) {
       return NextResponse.json(
         { error: 'All three council member responses are required' },
         { status: 400 }
@@ -36,9 +36,9 @@ export async function POST(request: NextRequest) {
     const systemPrompt = getMediatorPrompt();
     const userPrompt = formatMediatorInput({
       question,
-      analyticalResponse,
-      creativeResponse,
-      practicalResponse
+      leftResponse,
+      middleResponse,
+      rightResponse
     });
 
     const mediatorResponse = await openRouterClient.generateResponse(model, [

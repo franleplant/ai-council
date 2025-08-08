@@ -13,8 +13,8 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    const model = openRouterClient.getModelForRole('creative');
-    const systemPrompt = getCouncilPrompt('creative');
+    const model = openRouterClient.getModelForRole('middle');
+    const systemPrompt = getCouncilPrompt('middle');
     
     const response = await openRouterClient.generateResponse(model, [
       { role: 'system', content: systemPrompt },

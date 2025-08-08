@@ -19,9 +19,9 @@ export interface Props {
 
 export default function MessageAndReply({ message }: Props) {
   const [councilCollapsed, setCouncilCollapsed] = useState({
-    analytical: true,
-    creative: true,
-    practical: true,
+    left: true,
+    middle: true,
+    right: true,
   });
 
   // Only user messages are stored - derive everything else from streaming
@@ -30,32 +30,32 @@ export default function MessageAndReply({ message }: Props) {
   const question = message.text;
 
   // Stream all council members for this user message
-  const analyticalQuery = useCouncilMemberStream({
-    member: 'analytical',
+  const leftQuery = useCouncilMemberStream({
+    member: 'left',
     question,
     enabled: true,
   });
 
-  const creativeQuery = useCouncilMemberStream({
-    member: 'creative',
+  const middleQuery = useCouncilMemberStream({
+    member: 'middle',
     question,
     enabled: true,
   });
 
-  const practicalQuery = useCouncilMemberStream({
-    member: 'practical',
+  const rightQuery = useCouncilMemberStream({
+    member: 'right',
     question,
     enabled: true,
   });
 
   // Check if all council members are complete
-  const areAllComplete = analyticalQuery.isSuccess && creativeQuery.isSuccess && practicalQuery.isSuccess;
+  const areAllComplete = leftQuery.isSuccess && middleQuery.isSuccess && rightQuery.isSuccess;
 
   // Build council responses for mediator
   const councilResponses = areAllComplete ? [
-    { member: 'analytical' as const, content: analyticalQuery.data?.join('') || '', timestamp: message.date },
-    { member: 'creative' as const, content: creativeQuery.data?.join('') || '', timestamp: message.date },
-    { member: 'practical' as const, content: practicalQuery.data?.join('') || '', timestamp: message.date },
+    { member: 'left' as const, content: leftQuery.data?.join('') || '', timestamp: message.date },
+    { member: 'middle' as const, content: middleQuery.data?.join('') || '', timestamp: message.date },
+    { member: 'right' as const, content: rightQuery.data?.join('') || '', timestamp: message.date },
   ] : [];
 
   // Stream mediator response when council is complete
@@ -66,9 +66,9 @@ export default function MessageAndReply({ message }: Props) {
   });
 
   const councilMembers = [
-    { id: 'analytical', query: analyticalQuery, name: 'Analytical Reasoner', avatar: 'A', color: 'bg-blue-500' },
-    { id: 'creative', query: creativeQuery, name: 'Creative Synthesizer', avatar: 'C', color: 'bg-purple-500' },
-    { id: 'practical', query: practicalQuery, name: 'Practical Problem Solver', avatar: 'P', color: 'bg-green-500' },
+    { id: 'left', query: leftQuery, name: 'Left Council', avatar: 'L', color: 'bg-blue-500' },
+    { id: 'middle', query: middleQuery, name: 'Middle Council', avatar: 'M', color: 'bg-purple-500' },
+    { id: 'right', query: rightQuery, name: 'Right Council', avatar: 'R', color: 'bg-green-500' },
   ];
 
   return (

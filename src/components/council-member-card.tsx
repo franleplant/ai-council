@@ -14,29 +14,29 @@ interface CouncilMemberCardProps {
 }
 
 const memberConfig = {
-  analytical: {
-    title: "Analytical Reasoner",
+  left: {
+    title: "Left Council",
     description: "Logical, methodical, evidence-based analysis",
     icon: Brain,
     color: "bg-blue-100 text-blue-800",
     avatarColor: "bg-blue-500",
-    fallback: "AR",
+    fallback: "L",
   },
-  creative: {
-    title: "Creative Synthesizer", 
+  middle: {
+    title: "Middle Council", 
     description: "Innovative, imaginative, holistic perspectives",
     icon: Lightbulb,
     color: "bg-purple-100 text-purple-800",
     avatarColor: "bg-purple-500",
-    fallback: "CS",
+    fallback: "M",
   },
-  practical: {
-    title: "Practical Problem Solver",
+  right: {
+    title: "Right Council",
     description: "Actionable, realistic, implementable solutions",
     icon: Wrench,
     color: "bg-green-100 text-green-800", 
     avatarColor: "bg-green-500",
-    fallback: "PS",
+    fallback: "R",
   },
 } as const;
 

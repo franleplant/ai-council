@@ -9,18 +9,18 @@ export interface Props {
 export default function useCouncilStreaming({ question }: Props) {
   const enabled = !!question;
 
-  const analyticalStream = useCouncilMemberStream({ member: 'analytical', question, enabled });
-  const creativeStream = useCouncilMemberStream({ member: 'creative', question, enabled });
-  const practicalStream = useCouncilMemberStream({ member: 'practical', question, enabled });
+  const leftStream = useCouncilMemberStream({ member: 'left', question, enabled });
+  const middleStream = useCouncilMemberStream({ member: 'middle', question, enabled });
+  const rightStream = useCouncilMemberStream({ member: 'right', question, enabled });
 
-  const areAllComplete = analyticalStream.isSuccess && creativeStream.isSuccess && practicalStream.isSuccess;
+  const areAllComplete = leftStream.isSuccess && middleStream.isSuccess && rightStream.isSuccess;
   
   return {
     areAllComplete,
     queries: {
-      analytical: analyticalStream,
-      creative: creativeStream,
-      practical: practicalStream,
+      left: leftStream,
+      middle: middleStream,
+      right: rightStream,
     }
   };
 }

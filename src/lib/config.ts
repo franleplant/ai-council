@@ -13,5 +13,5 @@ export const config = {
   },
 } as const;
 
-export type CouncilMember = 'analytical' | 'creative' | 'practical';
+export type CouncilMember = 'left' | 'middle' | 'right';
 export type ModelRole = CouncilMember | 'mediator';
