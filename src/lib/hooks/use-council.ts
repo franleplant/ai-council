@@ -264,13 +264,93 @@ export function useCouncilMemberStream({
   });
 }
 
-export function useMediatorQuery() {
-  return useMutation({
-    mutationFn: ({ question, councilResponses }: { question: string; councilResponses: CouncilResponse[] }) => 
-      askMediator(question, councilResponses),
-    onError: (error) => {
-      console.error("Mediator query error:", error);
+// Create an async iterable that streams data from the mediator
+async function* streamMediatorData({
+  question,
+  councilResponses,
+  signal
+}: {
+  question: string;
+  councilResponses: CouncilResponse[];
+  signal?: AbortSignal;
+}): AsyncIterable<string> {
+  const response = await fetch("/api/mediator/stream", {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
     },
+    body: JSON.stringify({ question, councilResponses }),
+    signal,
+  });
+
+  if (!response.ok) {
+    throw new Error(`HTTP ${response.status}: ${response.statusText}`);
+  }
+
+  const reader = response.body?.getReader();
+  if (!reader) {
+    throw new Error('No response body');
+  }
+
+  const decoder = new TextDecoder();
+  let buffer = '';
+
+  try {
+    while (true) {
+      const { done, value } = await reader.read();
+      
+      if (done) break;
+
+      buffer += decoder.decode(value, { stream: true });
+      const lines = buffer.split('\n');
+      buffer = lines.pop() || '';
+
+      for (const line of lines) {
+        if (line.startsWith('data: ')) {
+          try {
+            const data: StreamData = JSON.parse(line.slice(6));
+            
+            switch (data.type) {
+              case 'content':
+                if (data.content) {
+                  yield data.content;
+                }
+                break;
+              case 'complete':
+                return; // End the stream
+              case 'error':
+                throw new Error(data.error || 'Unknown streaming error');
+            }
+          } catch (e) {
+            console.error('Error parsing mediator streaming data:', e);
+          }
+        }
+      }
+    }
+  } finally {
+    reader.releaseLock();
+  }
+}
+
+export function useMediatorQuery({
+  question,
+  councilResponses,
+  enabled = false
+}: {
+  question: string;
+  councilResponses: CouncilResponse[];
+  enabled?: boolean;
+}) {
+  return useQuery({
+    queryKey: ['mediator-stream', question, councilResponses],
+    queryFn: streamedQuery({
+      queryFn: ({ signal }) => streamMediatorData({ question, councilResponses, signal }),
+    }),
+    enabled: enabled && !!question && councilResponses.length === 3,
+    refetchOnWindowFocus: false,
+    refetchOnReconnect: false,
+    retry: false,
+    staleTime: Infinity,
   });
 }
 

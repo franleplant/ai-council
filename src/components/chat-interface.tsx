@@ -16,15 +16,17 @@ export default function ChatInterface({ className }: Props) {
   const [messages, setMessages] = useState<Array<ChatMessageType>>([]);
   const [currentSession, setCurrentSession] = useState<CouncilSession | null>(null);
   const [currentQuestion, setCurrentQuestion] = useState<string>("");
+  const [councilResponses, setCouncilResponses] = useState<Array<CouncilResponse>>([]);
   const scrollAreaRef = useRef<HTMLDivElement>(null);
 
   const {
     isLoading,
     hasError,
     areAllComplete,
-    mediatorMutation,
+    councilIsLoading,
+    mediatorStream,
     queries,
-  } = useCouncilStreaming({ question: currentQuestion });
+  } = useCouncilStreaming({ question: currentQuestion, councilResponses });
 
   // Auto-scroll to bottom when new messages are added
   useEffect(() => {
@@ -40,9 +42,10 @@ export default function ChatInterface({ className }: Props) {
 
   // Update messages when TanStack Query state changes
   useEffect(() => {
-    if (!currentSession || !isLoading) return;
+    if (!currentSession) return;
     
     setMessages(prev => prev.map(msg => {
+      // Update council responses
       if (msg.type === 'council-response' && msg.member) {
         const query = queries[msg.member];
         if (query) {
@@ -54,9 +57,82 @@ export default function ChatInterface({ className }: Props) {
           };
         }
       }
+      
+      // Update mediator response
+      if (msg.type === 'mediator-response') {
+        return {
+          ...msg,
+          content: mediatorStream.data ? mediatorStream.data.join('') : '',
+          isLoading: mediatorStream.isLoading,
+          error: mediatorStream.error?.message,
+        };
+      }
+      
       return msg;
     }));
-  }, [queries, currentSession, isLoading]);
+  }, [queries, mediatorStream, currentSession]);
+
+  // Update council responses state when council completes
+  useEffect(() => {
+    if (areAllComplete && currentSession && currentSession.status === 'council-responding') {
+      const responses: Array<CouncilResponse> = [
+        queries.analytical.data ? {
+          member: 'analytical' as const,
+          content: queries.analytical.data.join(''),
+          timestamp: new Date(),
+        } : null,
+        queries.creative.data ? {
+          member: 'creative' as const,
+          content: queries.creative.data.join(''),
+          timestamp: new Date(),
+        } : null,
+        queries.practical.data ? {
+          member: 'practical' as const,
+          content: queries.practical.data.join(''),
+          timestamp: new Date(),
+        } : null,
+      ].filter((response): response is CouncilResponse => response !== null);
+
+      setCouncilResponses(responses);
+      
+      // Update session status and add mediator loading message
+      const updatedSession: CouncilSession = {
+        ...currentSession,
+        councilResponses: responses,
+        status: 'mediating',
+      };
+      setCurrentSession(updatedSession);
+
+      // Add loading mediator message
+      const mediatorMessage: ChatMessageType = {
+        id: `mediator-${currentSession.id}`,
+        content: '',
+        role: 'assistant',
+        timestamp: new Date(),
+        type: 'mediator-response',
+        isLoading: true,
+      };
+      setMessages(prev => [...prev, mediatorMessage]);
+    }
+  }, [areAllComplete, currentSession, queries]);
+
+  // Complete session when mediator finishes
+  useEffect(() => {
+    if (mediatorStream.isSuccess && currentSession && currentSession.status === 'mediating') {
+      const finalSession: CouncilSession = {
+        ...currentSession,
+        mediatorResponse: {
+          content: mediatorStream.data ? mediatorStream.data.join('') : '',
+          timestamp: new Date(),
+        },
+        status: 'completed',
+      };
+      
+      setCurrentSession(finalSession);
+      setCurrentQuestion("");
+      setCouncilResponses([]);
+    }
+  }, [mediatorStream.isSuccess, currentSession, mediatorStream.data]);
 
   const handleQuestionSubmit = async (question: string) => {
     const sessionId = Date.now().toString();
@@ -104,93 +180,6 @@ export default function ChatInterface({ className }: Props) {
     // Wait for all council responses to complete
     // This will be handled by the useEffect that watches areAllComplete
   };
-
-  // Handle when all council members complete
-  useEffect(() => {
-    if (areAllComplete && currentSession && currentSession.status === 'council-responding') {
-      const handleMediatorResponse = async () => {
-        try {
-          const councilResponses: Array<CouncilResponse> = [
-            queries.analytical.data ? {
-              member: 'analytical' as const,
-              content: queries.analytical.data.join(''),
-              timestamp: new Date(),
-            } : null,
-            queries.creative.data ? {
-              member: 'creative' as const,
-              content: queries.creative.data.join(''),
-              timestamp: new Date(),
-            } : null,
-            queries.practical.data ? {
-              member: 'practical' as const,
-              content: queries.practical.data.join(''),
-              timestamp: new Date(),
-            } : null,
-          ].filter((response): response is CouncilResponse => response !== null);
-          
-          const updatedSession: CouncilSession = {
-            ...currentSession,
-            councilResponses,
-            status: 'mediating',
-          };
-
-          setCurrentSession(updatedSession);
-
-          // Add loading mediator message
-          const mediatorMessage: ChatMessageType = {
-            id: `mediator-${currentSession.id}`,
-            content: '',
-            role: 'assistant',
-            timestamp: new Date(),
-            type: 'mediator-response',
-            isLoading: true,
-          };
-
-          setMessages(prev => [...prev, mediatorMessage]);
-
-          // Get mediator response
-          const mediatorResponse = await mediatorMutation.mutateAsync({
-            question: currentSession.question,
-            councilResponses,
-          });
-
-          // Update mediator message with response
-          setMessages(prev => prev.map(msg => {
-            if (msg.id === `mediator-${currentSession.id}`) {
-              return {
-                ...msg,
-                content: mediatorResponse.content,
-                timestamp: mediatorResponse.timestamp,
-                isLoading: false,
-              };
-            }
-            return msg;
-          }));
-
-          const finalSession: CouncilSession = {
-            ...updatedSession,
-            mediatorResponse: {
-              content: mediatorResponse.content,
-              timestamp: mediatorResponse.timestamp,
-            },
-            status: 'completed',
-          };
-
-          setCurrentSession(finalSession);
-          setCurrentQuestion("");
-
-        } catch (error) {
-          console.error("Mediator error:", error);
-          setCurrentSession(prev => prev ? {
-            ...prev,
-            status: 'error',
-          } : null);
-        }
-      };
-
-      handleMediatorResponse();
-    }
-  }, [areAllComplete, currentSession, mediatorMutation, queries]);
 
   const handleToggleCollapse = (messageId: string) => {
     setMessages(prev => prev.map(msg => {
