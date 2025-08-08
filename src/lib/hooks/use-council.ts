@@ -13,16 +13,6 @@ interface IndividualCouncilResponse {
   details?: string;
 }
 
-interface MediatorApiResponse {
-  success: boolean;
-  mediatorResponse: {
-    content: string;
-    timestamp: string;
-  };
-  error?: string;
-  details?: string;
-}
-
 interface StreamData {
   type: 'metadata' | 'content' | 'complete' | 'error';
   member?: CouncilMember;
@@ -134,35 +124,6 @@ async function* streamCouncilMember(member: CouncilMember, question: string): As
       error: error instanceof Error ? error.message : 'Unknown error' 
     };
   }
-}
-
-async function askMediator(question: string, councilResponses: CouncilResponse[]): Promise<{
-  content: string;
-  timestamp: Date;
-}> {
-  const response = await fetch("/api/mediator", {
-    method: "POST",
-    headers: {
-      "Content-Type": "application/json",
-    },
-    body: JSON.stringify({ question, councilResponses }),
-  });
-
-  if (!response.ok) {
-    const errorData = await response.json().catch(() => ({}));
-    throw new Error(errorData.error || `HTTP ${response.status}: ${response.statusText}`);
-  }
-
-  const data: MediatorApiResponse = await response.json();
-  
-  if (!data.success) {
-    throw new Error(data.error || "Failed to get mediator response");
-  }
-
-  return {
-    content: data.mediatorResponse.content,
-    timestamp: new Date(data.mediatorResponse.timestamp),
-  };
 }
 
 export function useCouncilMemberQuery(member: CouncilMember) {

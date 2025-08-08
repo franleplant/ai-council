@@ -1,0 +1,60 @@
+# Limit Hook Dependencies
+
+## Core Principle
+If `useMemo`, `useCallback`, or `useEffect` have more than 3 dependencies, you are doing something extremely wrong.
+
+## The Rule
+- **Maximum 3 dependencies** for any hook dependency array
+- Complex dependency arrays indicate poor separation of concerns
+- Break down complex computations into smaller, focused pieces
+
+## Why This Matters
+- **Too many dependencies** = doing too much in one place
+- **Complex dependency arrays** = hard to reason about when re-computation happens
+- **Multiple concerns mixed** = violates single responsibility principle
+- **Performance issues** = unnecessary re-computations due to unrelated changes
+
+## How to Fix
+
+### ❌ BAD: Too many dependencies
+```typescript
+const result = useMemo(() => {
+  return complexCalculation(a, b, c, d, e, f, g);
+}, [a, b, c, d, e, f, g]); // 7 dependencies - WRONG!
+```
+
+### ✅ GOOD: Break into smaller pieces
+```typescript
+const intermediateResult = useMemo(() => 
+  simpleCalculation(a, b, c), [a, b, c]
+);
+
+const finalResult = useMemo(() => 
+  anotherCalculation(intermediateResult, d, e), [intermediateResult, d, e]
+);
+```
+
+### ✅ GOOD: Extract to custom hooks
+```typescript
+function useComplexCalculation(props) {
+  const step1 = useMemo(() => calculate1(props.a, props.b), [props.a, props.b]);
+  const step2 = useMemo(() => calculate2(step1, props.c), [step1, props.c]);
+  return step2;
+}
+```
+
+### ✅ GOOD: Use derived state pattern
+```typescript
+// Instead of one complex useMemo, derive step by step
+const userFullName = useMemo(() => `${firstName} ${lastName}`, [firstName, lastName]);
+const displayName = useMemo(() => userFullName || email, [userFullName, email]);
+```
+
+## Exceptions
+The only acceptable exception is when dependencies are truly related and cannot be logically separated (rare).
+
+## Action Items
+- **Refactor immediately** if you see more than 3 dependencies
+- **Extract custom hooks** for complex logic
+- **Break down computations** into smaller, focused pieces
+- **Question your design** - complex dependencies often indicate architectural issues

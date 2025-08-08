@@ -1,0 +1,66 @@
+# Avoid useMemo Unless Super Necessary
+
+## Core Principle
+Don't use `useMemo` unless you have a proven performance problem. Most calculations are cheap and memoization adds complexity.
+
+## When NOT to Use useMemo
+- **Simple calculations** - String concatenation, basic math, object creation
+- **Array mapping/filtering** - Unless working with thousands of items
+- **Object creation** - Creating simple objects is fast
+- **Most component logic** - React is already optimized for re-renders
+
+## When TO Use useMemo
+- **Expensive computations** - Complex algorithms, heavy processing
+- **Large data processing** - Filtering/sorting thousands of items
+- **Preventing child re-renders** - When passing objects to children with React.memo
+- **Breaking infinite loops** - When a value is used in a dependency array
+
+## Examples
+
+### ❌ BAD: Over-optimization
+```typescript
+const userFullName = useMemo(() => 
+  `${firstName} ${lastName}`, [firstName, lastName]
+); // String concatenation is cheap!
+
+const buttonProps = useMemo(() => ({
+  disabled: isLoading,
+  onClick: handleClick
+}), [isLoading, handleClick]); // Object creation is fast!
+```
+
+### ✅ GOOD: Just calculate during render
+```typescript
+const userFullName = `${firstName} ${lastName}`;
+
+const buttonProps = {
+  disabled: isLoading,
+  onClick: handleClick
+};
+```
+
+### ✅ GOOD: When actually needed
+```typescript
+const expensiveCalculation = useMemo(() => 
+  heavyProcessing(largeDataSet), [largeDataSet]
+); // Genuinely expensive operation
+
+const sortedItems = useMemo(() => 
+  items.sort(complexComparator), [items]
+); // Sorting can be expensive
+```
+
+## React's Built-in Optimizations
+- **React.createElement** is already optimized
+- **Virtual DOM diffing** handles most performance concerns  
+- **Reconciliation** is efficient for most use cases
+- **Modern JavaScript engines** are very fast at simple operations
+
+## Rule of Thumb
+1. **Write simple code first**
+2. **Measure performance** if you suspect issues
+3. **Add useMemo only** when you find actual bottlenecks
+4. **Profile before optimizing** - don't guess
+
+## Remember
+Premature optimization is the root of all evil. Keep it simple until you prove you need the complexity.

@@ -1,0 +1,60 @@
+# Avoid Unnecessary Effects
+
+Based on React's official documentation: https://react.dev/learn/you-might-not-need-an-effect
+
+## Core Principles
+
+- Effects are an escape hatch from React paradigm - only use for external systems
+- Don't use Effects to transform data for rendering - calculate during render instead
+- Don't use Effects to handle user events - use event handlers
+- Removing unnecessary Effects makes code faster, simpler, and less error-prone
+
+## When NOT to Use Effects
+
+### ❌ Don't Use Effects For:
+- **Transforming data for rendering** - Calculate during render instead
+- **Handling user events** - Use event handlers instead  
+- **Updating state based on props/state** - Calculate derived values during render
+- **Caching expensive calculations** - Use `useMemo` instead
+- **Resetting state when props change** - Use `key` prop or calculate during render
+
+### ✅ DO Use Effects For:
+- Synchronizing with external systems (DOM, network, third-party widgets)
+- Data fetching (with proper cleanup for race conditions)
+- Setting up subscriptions
+- Manually changing the DOM
+
+## Common Patterns to Avoid
+
+```typescript
+// ❌ BAD: Redundant state and unnecessary Effect
+const [fullName, setFullName] = useState('');
+useEffect(() => {
+  setFullName(firstName + ' ' + lastName);
+}, [firstName, lastName]);
+
+// ✅ GOOD: Calculate during rendering
+const fullName = firstName + ' ' + lastName;
+```
+
+```typescript
+// ❌ BAD: Using Effect for expensive calculations
+const [visibleTodos, setVisibleTodos] = useState([]);
+useEffect(() => {
+  setVisibleTodos(getFilteredTodos(todos, filter));
+}, [todos, filter]);
+
+// ✅ GOOD: Use useMemo for expensive calculations
+const visibleTodos = useMemo(() => 
+  getFilteredTodos(todos, filter), 
+  [todos, filter]
+);
+```
+
+## Rules for State Management
+
+1. **If you can calculate something during render, don't put it in state**
+2. **Use useMemo for expensive calculations, not useEffect**
+3. **Prefer derived state over synchronized state**
+4. **Keep effects minimal and focused on external synchronization**
+5. **Always implement cleanup in effects that can cause race conditions**

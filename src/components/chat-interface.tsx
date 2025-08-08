@@ -3,32 +3,26 @@
 import { useState, useRef, useEffect } from "react";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import QuestionInput from "@/components/question-input";
-import ChatMessage from "@/components/chat-message";
-import useCouncilStreaming from "@/lib/hooks/use-council-streaming";
-import type { ChatMessage as ChatMessageType, CouncilSession, CouncilResponse } from "@/types";
-import type { CouncilMember } from "@/lib/config";
+import MessageAndReply from "@/components/message-and-reply";
+
+// Simple message type
+interface Message {
+  id: string;
+  text: string;
+  date: Date;
+  type: 'user' | 'council' | 'mediator';
+  member?: string; // for council messages
+}
 
 export interface Props {
   className?: string;
 }
 
 export default function ChatInterface({ className }: Props) {
-  const [messages, setMessages] = useState<Array<ChatMessageType>>([]);
-  const [currentSession, setCurrentSession] = useState<CouncilSession | null>(null);
-  const [currentQuestion, setCurrentQuestion] = useState<string>("");
-  const [councilResponses, setCouncilResponses] = useState<Array<CouncilResponse>>([]);
+  const [messages, setMessages] = useState<Array<Message>>([]);
   const scrollAreaRef = useRef<HTMLDivElement>(null);
 
-  const {
-    isLoading,
-    hasError,
-    areAllComplete,
-    councilIsLoading,
-    mediatorStream,
-    queries,
-  } = useCouncilStreaming({ question: currentQuestion, councilResponses });
-
-  // Auto-scroll to bottom when new messages are added
+  // Auto-scroll to bottom when messages change
   useEffect(() => {
     if (scrollAreaRef.current) {
       const scrollElement = scrollAreaRef.current.querySelector('[data-radix-scroll-area-viewport]');
@@ -38,162 +32,55 @@ export default function ChatInterface({ className }: Props) {
         }, 100);
       }
     }
-  }, [messages, queries]);
+  }, [messages]);
 
-  // Update messages when TanStack Query state changes
-  useEffect(() => {
-    if (!currentSession) return;
+  const handleQuestionSubmit = (question: string) => {
+    const questionId = Date.now().toString();
     
-    setMessages(prev => prev.map(msg => {
-      // Update council responses
-      if (msg.type === 'council-response' && msg.member) {
-        const query = queries[msg.member];
-        if (query) {
-          return {
-            ...msg,
-            content: query.data ? query.data.join('') : '',
-            isLoading: query.isLoading,
-            error: query.error?.message,
-          };
-        }
-      }
-      
-      // Update mediator response
-      if (msg.type === 'mediator-response') {
-        return {
-          ...msg,
-          content: mediatorStream.data ? mediatorStream.data.join('') : '',
-          isLoading: mediatorStream.isLoading,
-          error: mediatorStream.error?.message,
-        };
-      }
-      
-      return msg;
-    }));
-  }, [queries, mediatorStream, currentSession]);
-
-  // Update council responses state when council completes
-  useEffect(() => {
-    if (areAllComplete && currentSession && currentSession.status === 'council-responding') {
-      const responses: Array<CouncilResponse> = [
-        queries.analytical.data ? {
-          member: 'analytical' as const,
-          content: queries.analytical.data.join(''),
-          timestamp: new Date(),
-        } : null,
-        queries.creative.data ? {
-          member: 'creative' as const,
-          content: queries.creative.data.join(''),
-          timestamp: new Date(),
-        } : null,
-        queries.practical.data ? {
-          member: 'practical' as const,
-          content: queries.practical.data.join(''),
-          timestamp: new Date(),
-        } : null,
-      ].filter((response): response is CouncilResponse => response !== null);
-
-      setCouncilResponses(responses);
-      
-      // Update session status and add mediator loading message
-      const updatedSession: CouncilSession = {
-        ...currentSession,
-        councilResponses: responses,
-        status: 'mediating',
-      };
-      setCurrentSession(updatedSession);
-
-      // Add loading mediator message
-      const mediatorMessage: ChatMessageType = {
-        id: `mediator-${currentSession.id}`,
-        content: '',
-        role: 'assistant',
-        timestamp: new Date(),
-        type: 'mediator-response',
-        isLoading: true,
-      };
-      setMessages(prev => [...prev, mediatorMessage]);
-    }
-  }, [areAllComplete, currentSession, queries]);
-
-  // Complete session when mediator finishes
-  useEffect(() => {
-    if (mediatorStream.isSuccess && currentSession && currentSession.status === 'mediating') {
-      const finalSession: CouncilSession = {
-        ...currentSession,
-        mediatorResponse: {
-          content: mediatorStream.data ? mediatorStream.data.join('') : '',
-          timestamp: new Date(),
-        },
-        status: 'completed',
-      };
-      
-      setCurrentSession(finalSession);
-      setCurrentQuestion("");
-      setCouncilResponses([]);
-    }
-  }, [mediatorStream.isSuccess, currentSession, mediatorStream.data]);
-
-  const handleQuestionSubmit = async (question: string) => {
-    const sessionId = Date.now().toString();
+    // Add user message
+    const userMessage: Message = {
+      id: `user-${questionId}`,
+      text: question,
+      date: new Date(),
+      type: 'user',
+    };
     
-    // Add user question to messages
-    const userMessage: ChatMessageType = {
-      id: `user-${sessionId}`,
-      content: question,
-      role: 'user',
-      timestamp: new Date(),
-      type: 'user-question',
+    // Add council messages (they'll handle their own streaming)
+    const councilMessages: Array<Message> = [
+      {
+        id: `council-analytical-${questionId}`,
+        text: '', // Will be populated by streaming
+        date: new Date(),
+        type: 'council',
+        member: 'analytical',
+      },
+      {
+        id: `council-creative-${questionId}`,
+        text: '', // Will be populated by streaming
+        date: new Date(),
+        type: 'council',
+        member: 'creative',
+      },
+      {
+        id: `council-practical-${questionId}`,
+        text: '', // Will be populated by streaming
+        date: new Date(),
+        type: 'council',
+        member: 'practical',
+      },
+    ];
+    
+    // Add mediator message (will be shown when council completes)
+    const mediatorMessage: Message = {
+      id: `mediator-${questionId}`,
+      text: '', // Will be populated by streaming
+      date: new Date(),
+      type: 'mediator',
     };
 
-    setMessages(prev => [...prev, userMessage]);
-
-    // Create new session
-    const newSession: CouncilSession = {
-      id: sessionId,
-      question,
-      councilResponses: [],
-      timestamp: new Date(),
-      status: 'council-responding',
-    };
-
-    setCurrentSession(newSession);
-
-    // Add loading council member messages
-    const councilMembers: Array<CouncilMember> = ['analytical', 'creative', 'practical'];
-    const loadingMessages: Array<ChatMessageType> = councilMembers.map((member) => ({
-      id: `council-${member}-${sessionId}`,
-      content: '',
-      role: 'assistant',
-      timestamp: new Date(),
-      type: 'council-response',
-      member,
-      isLoading: true,
-      isCollapsed: true, // Start collapsed
-    }));
-
-    setMessages(prev => [...prev, ...loadingMessages]);
-
-    // Start streaming with TanStack Query
-    setCurrentQuestion(question);
-
-    // Wait for all council responses to complete
-    // This will be handled by the useEffect that watches areAllComplete
+    // Add all messages to the array
+    setMessages(prev => [...prev, userMessage, ...councilMessages, mediatorMessage]);
   };
-
-  const handleToggleCollapse = (messageId: string) => {
-    setMessages(prev => prev.map(msg => {
-      if (msg.id === messageId) {
-        return {
-          ...msg,
-          isCollapsed: !msg.isCollapsed,
-        };
-      }
-      return msg;
-    }));
-  };
-
-  const isCurrentlyLoading = currentSession?.status === 'council-responding' || currentSession?.status === 'mediating';
 
   return (
     <div className={`${className} flex flex-col h-full`}>
@@ -221,11 +108,7 @@ export default function ChatInterface({ className }: Props) {
                 </div>
               ) : (
                 messages.map((message) => (
-                  <ChatMessage
-                    key={message.id}
-                    message={message}
-                    onToggleCollapse={handleToggleCollapse}
-                  />
+                  <MessageAndReply key={message.id} message={message} />
                 ))
               )}
             </div>
@@ -234,13 +117,9 @@ export default function ChatInterface({ className }: Props) {
       </div>
 
       {/* Input Area - Fixed at Bottom */}
-      <div className="flex-shrink-0  bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60">
+      <div className="flex-shrink-0 bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60">
         <div className="p-0 max-w-4xl mx-auto">
-          <QuestionInput
-            onSubmit={handleQuestionSubmit}
-            isLoading={isCurrentlyLoading}
-            disabled={isCurrentlyLoading}
-          />
+          <QuestionInput onSubmit={handleQuestionSubmit} />
         </div>
       </div>
     </div>
