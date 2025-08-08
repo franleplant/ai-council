@@ -31,12 +31,9 @@ export function QuestionInput({ onSubmit, isLoading = false, disabled = false }:
   };
 
   return (
-    <Card className="p-4">
+    <Card className="p-2">
       <div className="space-y-4">
         <div>
-          <label htmlFor="question" className="text-sm font-medium mb-2 block">
-            Ask the Council
-          </label>
           <Textarea
             id="question"
             placeholder="Enter your question here... The council will provide analytical, creative, and practical perspectives, then the mediator will synthesize their responses."

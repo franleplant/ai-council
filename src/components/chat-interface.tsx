@@ -25,7 +25,9 @@ export default function ChatInterface({ className }: Props) {
     if (scrollAreaRef.current) {
       const scrollElement = scrollAreaRef.current.querySelector('[data-radix-scroll-area-viewport]');
       if (scrollElement) {
-        scrollElement.scrollTop = scrollElement.scrollHeight;
+        setTimeout(() => {
+          scrollElement.scrollTop = scrollElement.scrollHeight;
+        }, 100);
       }
     }
   }, [messages]);
@@ -181,9 +183,9 @@ export default function ChatInterface({ className }: Props) {
   const isLoading = currentSession?.status === 'council-responding' || currentSession?.status === 'mediating';
 
   return (
-    <div className={className}>
+    <div className={`${className} flex flex-col h-full`}>
       {/* Header */}
-      <div className="border-b bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60 sticky top-0 z-10">
+      <div className="flex-shrink-0 border-b bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60">
         <div className="p-6">
           <h1 className="text-2xl font-bold tracking-tight">Council AI</h1>
           <p className="text-muted-foreground">
@@ -192,34 +194,38 @@ export default function ChatInterface({ className }: Props) {
         </div>
       </div>
 
-      {/* Chat Messages */}
-      <ScrollArea ref={scrollAreaRef} className="flex-1 p-6">
-        <div className="max-w-4xl mx-auto space-y-1">
-          {messages.length === 0 ? (
-            <div className="text-center text-muted-foreground py-12">
-              <div className="space-y-2">
-                <h3 className="text-lg font-medium">Welcome to Council AI</h3>
-                <p className="text-sm max-w-md mx-auto">
-                  Ask any question and get insights from three specialized AI perspectives:
-                  analytical reasoning, creative synthesis, and practical problem-solving.
-                </p>
-              </div>
+      {/* Chat Messages - Scrollable Area */}
+      <div className="flex-1 min-h-0">
+        <ScrollArea ref={scrollAreaRef} className="h-full">
+          <div className="p-6">
+            <div className="max-w-4xl mx-auto space-y-1">
+              {messages.length === 0 ? (
+                <div className="text-center text-muted-foreground py-12">
+                  <div className="space-y-2">
+                    <h3 className="text-lg font-medium">Welcome to Council AI</h3>
+                    <p className="text-sm max-w-md mx-auto">
+                      Ask any question and get insights from three specialized AI perspectives:
+                      analytical reasoning, creative synthesis, and practical problem-solving.
+                    </p>
+                  </div>
+                </div>
+              ) : (
+                messages.map((message) => (
+                  <ChatMessage
+                    key={message.id}
+                    message={message}
+                    onToggleCollapse={handleToggleCollapse}
+                  />
+                ))
+              )}
             </div>
-          ) : (
-            messages.map((message) => (
-              <ChatMessage
-                key={message.id}
-                message={message}
-                onToggleCollapse={handleToggleCollapse}
-              />
-            ))
-          )}
-        </div>
-      </ScrollArea>
+          </div>
+        </ScrollArea>
+      </div>
 
-      {/* Input Area */}
-      <div className="border-t bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60">
-        <div className="p-6 max-w-4xl mx-auto">
+      {/* Input Area - Fixed at Bottom */}
+      <div className="flex-shrink-0  bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60">
+        <div className="p-0 max-w-4xl mx-auto">
           <QuestionInput
             onSubmit={handleQuestionSubmit}
             isLoading={isLoading}
