@@ -18,19 +18,23 @@ interface UserMessage {
 export interface Props {
   className?: string;
   conversationId?: string; // Optional - if not provided, we're on the landing page
-  initialQuestion?: string | null; // Optional - auto-submit this question when component mounts
 }
 
-export default function ChatInterface({ className, conversationId, initialQuestion }: Props) {
-  // Initialize messages with the initial question if provided
+export default function ChatInterface(props: Props) {
+  // Initialize messages with pending question from localStorage if on conversation page
   const [messages, setMessages] = useState<Array<UserMessage>>(() => {
-    if (initialQuestion && conversationId) {
-      return [{
-        id: `user-${Date.now()}`,
-        text: initialQuestion,
-        date: new Date(),
-        type: 'user',
-      }];
+    if (props.conversationId && typeof window !== 'undefined') {
+      const pendingQuestion = localStorage.getItem('pendingQuestion');
+      if (pendingQuestion) {
+        console.log('Found pendingQuestion in ChatInterface:', pendingQuestion);
+        localStorage.removeItem('pendingQuestion');
+        return [{
+          id: `user-${Date.now()}`,
+          text: pendingQuestion,
+          date: new Date(),
+          type: 'user',
+        }];
+      }
     }
     return [];
   });
@@ -51,7 +55,7 @@ export default function ChatInterface({ className, conversationId, initialQuesti
 
   const handleQuestionSubmit = (question: string) => {
     // If we're on the landing page (no conversationId), navigate to a new conversation
-    if (!conversationId) {
+    if (!props.conversationId) {
       const newConversationId = uuidv7();
       // Store the question in localStorage to auto-submit on the conversation page
       localStorage.setItem('pendingQuestion', question);
@@ -71,7 +75,7 @@ export default function ChatInterface({ className, conversationId, initialQuesti
   };
 
   return (
-    <div className={`${className} flex flex-col h-full`}>
+    <div className={`${props.className} flex flex-col h-full`}>
       {/* Header */}
       <div className="flex-shrink-0 border-b bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60">
         <div className="px-6 py-3">
