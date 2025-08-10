@@ -3,7 +3,6 @@
 import ReactMarkdown from 'react-markdown';
 import remarkGfm from 'remark-gfm';
 import rehypeHighlight from 'rehype-highlight';
-import rehypeRaw from 'rehype-raw';
 import { cn } from '@/lib/utils';
 
 export interface Props {
@@ -11,12 +10,12 @@ export interface Props {
   className?: string;
 }
 
-export default function MarkdownRenderer({ content, className }: Props) {
+export default function MarkdownRenderer(props: Props) {
   return (
-    <div className={cn("prose prose-sm max-w-none dark:prose-invert", className)}>
+    <div className={cn("prose prose-sm max-w-none dark:prose-invert", props.className)}>
       <ReactMarkdown
         remarkPlugins={[remarkGfm]}
-        rehypePlugins={[rehypeHighlight, rehypeRaw]}
+        rehypePlugins={[rehypeHighlight]}
         components={{
           // Custom styling for different elements
           h1: ({ children }) => <h1 className="text-xl font-bold mb-3">{children}</h1>,
@@ -44,7 +43,7 @@ export default function MarkdownRenderer({ content, className }: Props) {
           em: ({ children }) => <em className="italic">{children}</em>,
         }}
       >
-        {content}
+        {props.content}
       </ReactMarkdown>
     </div>
   );
