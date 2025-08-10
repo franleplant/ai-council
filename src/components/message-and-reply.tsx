@@ -4,8 +4,9 @@ import { useState } from "react";
 import { useCouncilMemberStream, useMediatorQuery } from "@/lib/hooks/use-council";
 import MarkdownRenderer from "@/components/markdown-renderer";
 import { Button } from "@/components/ui/button";
-import { ChevronDown, ChevronRight } from "lucide-react";
+import { ChevronDown, ChevronRight, Loader2 } from "lucide-react";
 import { conversationStore } from "@/lib/conversation-store";
+import { getModelForRole, getModelDisplayName } from "@/lib/config";
 
 interface Message {
   id: string;
@@ -99,9 +100,30 @@ export default function MessageAndReply(props: Props) {
   });
 
   const councilMembers = [
-    { id: 'left', query: leftQuery, name: 'Cassius – The Strategist', avatar: 'C', color: 'bg-blue-500' },
-    { id: 'middle', query: middleQuery, name: 'Octavia – The Diplomat', avatar: 'O', color: 'bg-purple-500' },
-    { id: 'right', query: rightQuery, name: 'Severus – The Enforcer', avatar: 'S', color: 'bg-green-500' },
+    { 
+      id: 'left', 
+      query: leftQuery, 
+      name: 'Cassius – The Strategist', 
+      avatar: 'C', 
+      color: 'bg-blue-500',
+      model: getModelDisplayName(getModelForRole('left'))
+    },
+    { 
+      id: 'middle', 
+      query: middleQuery, 
+      name: 'Octavia – The Diplomat', 
+      avatar: 'O', 
+      color: 'bg-purple-500',
+      model: getModelDisplayName(getModelForRole('middle'))
+    },
+    { 
+      id: 'right', 
+      query: rightQuery, 
+      name: 'Severus – The Enforcer', 
+      avatar: 'S', 
+      color: 'bg-green-500',
+      model: getModelDisplayName(getModelForRole('right'))
+    },
   ];
 
   return (
@@ -122,9 +144,10 @@ export default function MessageAndReply(props: Props) {
       </div>
 
       {/* Council Responses - Show immediately, stream as they arrive */}
-      {councilMembers.map(({ id, query, name, avatar, color }) => {
+      {councilMembers.map(({ id, query, name, avatar, color, model }) => {
         const isCollapsed = councilCollapsed[id as keyof typeof councilCollapsed];
         const content = query.data ? query.data.join('') : '';
+        const isStreaming = query.data && query.data.length > 0 && !query.isSuccess;
         
         return (
           <div key={id} className="flex gap-3 py-2">
@@ -141,10 +164,19 @@ export default function MessageAndReply(props: Props) {
                 >
                   {isCollapsed ? <ChevronRight className="h-4 w-4" /> : <ChevronDown className="h-4 w-4" />}
                   <span className="text-sm font-medium">{name}</span>
+                  <span className="ml-2 text-xs text-muted-foreground font-normal">({model})</span>
                 </Button>
-                {query.isLoading && <div className="text-xs text-muted-foreground">Thinking...</div>}
-                {query.isSuccess && <div className="text-xs text-green-600">✓ Complete</div>}
                 {query.error && <div className="text-xs text-red-600">✗ Error</div>}
+                {!query.error && query.isSuccess && <div className="text-xs text-green-600">✓ Complete</div>}
+                {!query.error && !query.isSuccess && isStreaming && (
+                  <div className="flex items-center gap-1 text-blue-500 text-xs">
+                    <Loader2 className="w-3 h-3 animate-spin" />
+                    Streaming...
+                  </div>
+                )}
+                {!query.error && !query.isSuccess && !isStreaming && query.isLoading && (
+                  <div className="text-xs text-muted-foreground">Thinking...</div>
+                )}
               </div>
               
               {!isCollapsed && (
@@ -176,21 +208,28 @@ export default function MessageAndReply(props: Props) {
         </div>
         <div className="flex-1 min-w-0">
           <div className="mb-1">
-            <span className="text-sm font-medium">Aurelius – The Meditant</span>
-            {mediatorQuery.isLoading && <span className="text-xs text-muted-foreground ml-2">Synthesizing...</span>}
+            <span className="text-sm font-medium">
+              Aurelius – The Meditant
+              <span className="ml-2 text-xs text-muted-foreground font-normal">
+                ({getModelDisplayName(getModelForRole('mediator'))})
+              </span>
+            </span>
+            {areAllComplete && mediatorQuery.isLoading && (
+              <span className="text-xs text-muted-foreground ml-2">Synthesizing...</span>
+            )}
           </div>
           
           <div className="bg-gradient-to-r from-blue-50 to-purple-50 border-2 border-gradient-to-r from-blue-200 to-purple-200 rounded-lg p-4">
-            {mediatorQuery.error ? (
-              <div className="text-destructive text-sm">Error: {mediatorQuery.error.message}</div>
-            ) : mediatorQuery.data ? (
-              <MarkdownRenderer content={mediatorQuery.data.join('')} />
-            ) : areAllComplete && mediatorQuery.isLoading ? (
-              <div className="text-muted-foreground text-sm">Synthesizing council responses...</div>
-            ) : areAllComplete ? (
-              <div className="text-muted-foreground text-sm">Ready to synthesize...</div>
-            ) : (
+            {!areAllComplete ? (
               <div className="text-muted-foreground text-sm">Waiting for council to complete...</div>
+            ) : mediatorQuery.error ? (
+              <div className="text-destructive text-sm">Error: {mediatorQuery.error.message}</div>
+            ) : mediatorQuery.data && Array.isArray(mediatorQuery.data) ? (
+              <MarkdownRenderer content={mediatorQuery.data.join('')} />
+            ) : mediatorQuery.isLoading ? (
+              <div className="text-muted-foreground text-sm">Synthesizing council responses...</div>
+            ) : (
+              <div className="text-muted-foreground text-sm">Ready to synthesize...</div>
             )}
           </div>
           

@@ -1,5 +1,5 @@
 import OpenAI from 'openai';
-import { config, type CouncilMember, type ModelRole } from './config';
+import { config, type ModelRole, getModelForRole } from './config';
 
 export class OpenRouterClient {
   private client: OpenAI;
@@ -74,17 +74,7 @@ export class OpenRouterClient {
   }
 
   getModelForRole(role: ModelRole): string {
-    if (role === 'mediator') {
-      return config.models.mediator;
-    }
-    
-    const roleToIndex: Record<CouncilMember, number> = {
-      left: 0,
-      middle: 1,
-      right: 2,
-    };
-    
-    return config.models.council[roleToIndex[role as CouncilMember]];
+    return getModelForRole(role);
   }
 }
 
