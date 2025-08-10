@@ -139,10 +139,14 @@ export function useCouncilMemberQuery(member: CouncilMember) {
 async function* streamCouncilMemberData({
   member,
   question,
+  conversationId,
+  conversationHistory = [],
   signal
 }: {
   member: CouncilMember;
   question: string;
+  conversationId?: string;
+  conversationHistory?: Array<{ role: 'user' | 'assistant'; content: string; }>;
   signal?: AbortSignal;
 }): AsyncIterable<string> {
   const response = await fetch(`/api/council/${member}/stream`, {
@@ -150,7 +154,11 @@ async function* streamCouncilMemberData({
     headers: {
       "Content-Type": "application/json",
     },
-    body: JSON.stringify({ question }),
+    body: JSON.stringify({ 
+      question, 
+      conversationId, 
+      conversationHistory 
+    }),
     signal,
   });
 
@@ -206,16 +214,26 @@ async function* streamCouncilMemberData({
 export function useCouncilMemberStream({
   member,
   question,
+  conversationId,
+  conversationHistory = [],
   enabled = false
 }: {
   member: CouncilMember;
   question: string;
+  conversationId?: string;
+  conversationHistory?: Array<{ role: 'user' | 'assistant'; content: string; }>;
   enabled?: boolean;
 }) {
   return useQuery({
-    queryKey: ['council-stream', member, question],
+    queryKey: ['council-stream', member, question, conversationId, conversationHistory],
     queryFn: streamedQuery({
-      queryFn: ({ signal }) => streamCouncilMemberData({ member, question, signal }),
+      queryFn: ({ signal }) => streamCouncilMemberData({ 
+        member, 
+        question, 
+        conversationId, 
+        conversationHistory, 
+        signal 
+      }),
     }),
     enabled,
     refetchOnWindowFocus: false,

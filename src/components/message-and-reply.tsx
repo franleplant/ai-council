@@ -5,6 +5,7 @@ import { useCouncilMemberStream, useMediatorQuery } from "@/lib/hooks/use-counci
 import MarkdownRenderer from "@/components/markdown-renderer";
 import { Button } from "@/components/ui/button";
 import { ChevronDown, ChevronRight } from "lucide-react";
+import { conversationStore } from "@/lib/conversation-store";
 
 interface Message {
   id: string;
@@ -15,9 +16,10 @@ interface Message {
 
 export interface Props {
   message: Message;
+  conversationId?: string;
 }
 
-export default function MessageAndReply({ message }: Props) {
+export default function MessageAndReply(props: Props) {
   const [councilCollapsed, setCouncilCollapsed] = useState({
     left: true,
     middle: true,
@@ -25,26 +27,37 @@ export default function MessageAndReply({ message }: Props) {
   });
 
   // Only user messages are stored - derive everything else from streaming
-  if (message.type !== 'user') return null;
+  if (props.message.type !== 'user') return null;
 
-  const question = message.text;
+  const question = props.message.text;
+
+  // Get conversation history for context (if conversationId provided)
+  // Only send last 3 exchanges (6 messages) to keep context manageable
+  const conversationHistory = props.conversationId ? 
+    conversationStore.getContextMessages(props.conversationId, 6) : [];
 
   // Stream all council members for this user message
   const leftQuery = useCouncilMemberStream({
     member: 'left',
     question,
+    conversationId: props.conversationId,
+    conversationHistory,
     enabled: true,
   });
 
   const middleQuery = useCouncilMemberStream({
     member: 'middle',
     question,
+    conversationId: props.conversationId,
+    conversationHistory,
     enabled: true,
   });
 
   const rightQuery = useCouncilMemberStream({
     member: 'right',
     question,
+    conversationId: props.conversationId,
+    conversationHistory,
     enabled: true,
   });
 
@@ -53,10 +66,30 @@ export default function MessageAndReply({ message }: Props) {
 
   // Build council responses for mediator
   const councilResponses = areAllComplete ? [
-    { member: 'left' as const, content: leftQuery.data?.join('') || '', timestamp: message.date },
-    { member: 'middle' as const, content: middleQuery.data?.join('') || '', timestamp: message.date },
-    { member: 'right' as const, content: rightQuery.data?.join('') || '', timestamp: message.date },
+    { member: 'left' as const, content: leftQuery.data?.join('') || '', timestamp: props.message.date },
+    { member: 'middle' as const, content: middleQuery.data?.join('') || '', timestamp: props.message.date },
+    { member: 'right' as const, content: rightQuery.data?.join('') || '', timestamp: props.message.date },
   ] : [];
+
+  // Store assistant responses in conversation store when they complete
+  if (leftQuery.isSuccess && leftQuery.data && props.conversationId) {
+    const content = leftQuery.data.join('');
+    if (content) {
+      conversationStore.addAssistantMessage(props.conversationId, `assistant-left-${props.message.id}`, content, 'left');
+    }
+  }
+  if (middleQuery.isSuccess && middleQuery.data && props.conversationId) {
+    const content = middleQuery.data.join('');
+    if (content) {
+      conversationStore.addAssistantMessage(props.conversationId, `assistant-middle-${props.message.id}`, content, 'middle');
+    }
+  }
+  if (rightQuery.isSuccess && rightQuery.data && props.conversationId) {
+    const content = rightQuery.data.join('');
+    if (content) {
+      conversationStore.addAssistantMessage(props.conversationId, `assistant-right-${props.message.id}`, content, 'right');
+    }
+  }
 
   // Stream mediator response when council is complete
   const mediatorQuery = useMediatorQuery({
@@ -80,10 +113,10 @@ export default function MessageAndReply({ message }: Props) {
         </div>
         <div className="flex-1 min-w-0">
           <div className="bg-muted rounded-lg p-3">
-            <p className="text-sm">{message.text}</p>
+            <p className="text-sm">{props.message.text}</p>
           </div>
           <div className="text-xs text-muted-foreground mt-1">
-            {message.date.toLocaleTimeString()}
+            {props.message.date.toLocaleTimeString()}
           </div>
         </div>
       </div>
@@ -129,7 +162,7 @@ export default function MessageAndReply({ message }: Props) {
               )}
               
               <div className="text-xs text-muted-foreground mt-1">
-                {message.date.toLocaleTimeString()}
+                {props.message.date.toLocaleTimeString()}
               </div>
             </div>
           </div>
@@ -161,9 +194,9 @@ export default function MessageAndReply({ message }: Props) {
             )}
           </div>
           
-          <div className="text-xs text-muted-foreground mt-1">
-            {message.date.toLocaleTimeString()}
-          </div>
+                      <div className="text-xs text-muted-foreground mt-1">
+              {props.message.date.toLocaleTimeString()}
+            </div>
         </div>
       </div>
     </div>

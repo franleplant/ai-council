@@ -6,6 +6,7 @@ import { uuidv7 } from 'uuidv7';
 import { ScrollArea } from "@/components/ui/scroll-area";
 import QuestionInput from "@/components/question-input";
 import MessageAndReply from "@/components/message-and-reply";
+import { conversationStore } from "@/lib/conversation-store";
 
 // Only store user messages - everything else is derived
 interface UserMessage {
@@ -28,12 +29,19 @@ export default function ChatInterface(props: Props) {
       if (pendingQuestion) {
         console.log('Found pendingQuestion in ChatInterface:', pendingQuestion);
         localStorage.removeItem('pendingQuestion');
-        return [{
-          id: `user-${Date.now()}`,
+        
+        const messageId = `user-${Date.now()}`;
+        const userMessage: UserMessage = {
+          id: messageId,
           text: pendingQuestion,
           date: new Date(),
           type: 'user',
-        }];
+        };
+        
+        // Add to conversation store
+        conversationStore.addUserMessage(props.conversationId, messageId, pendingQuestion);
+        
+        return [userMessage];
       }
     }
     return [];
@@ -64,12 +72,16 @@ export default function ChatInterface(props: Props) {
     }
 
     // Only add user message - council and mediator are derived from streaming queries
+    const messageId = `user-${Date.now()}`;
     const userMessage: UserMessage = {
-      id: `user-${Date.now()}`,
+      id: messageId,
       text: question,
       date: new Date(),
       type: 'user',
     };
+
+    // Add to conversation store
+    conversationStore.addUserMessage(props.conversationId, messageId, question);
 
     setMessages(prev => [...prev, userMessage]);
   };
@@ -101,7 +113,11 @@ export default function ChatInterface(props: Props) {
                 </div>
               ) : (
                 messages.map((message) => (
-                  <MessageAndReply key={message.id} message={message} />
+                  <MessageAndReply 
+                    key={message.id} 
+                    message={message} 
+                    conversationId={props.conversationId}
+                  />
                 ))
               )}
             </div>

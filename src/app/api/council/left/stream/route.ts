@@ -4,7 +4,7 @@ import { getCouncilPrompt } from '@/lib/prompts';
 
 export async function POST(request: NextRequest) {
   try {
-    const { question } = await request.json();
+    const { question, conversationHistory = [] } = await request.json();
 
     if (!question || typeof question !== 'string') {
       return new Response('Question is required and must be a string', { status: 400 });
@@ -13,10 +13,14 @@ export async function POST(request: NextRequest) {
     const model = openRouterClient.getModelForRole('left');
     const systemPrompt = getCouncilPrompt('left');
 
-    const stream = await openRouterClient.generateStreamResponse(model, [
+    // Build messages array with conversation history + current question
+    const messages = [
       { role: 'system', content: systemPrompt },
+      ...conversationHistory, // Previous conversation context
       { role: 'user', content: question }
-    ], {
+    ];
+
+    const stream = await openRouterClient.generateStreamResponse(model, messages, {
       temperature: 0.3,
       maxTokens: 1500
     });
