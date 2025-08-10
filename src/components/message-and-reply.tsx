@@ -42,7 +42,7 @@ export default function MessageAndReply(props: Props) {
     question,
     conversationId: props.conversationId,
     conversationHistory,
-    enabled: true,
+    enabled: !!props.conversationId,
   });
 
   const middleQuery = useCouncilMemberStream({
@@ -50,7 +50,7 @@ export default function MessageAndReply(props: Props) {
     question,
     conversationId: props.conversationId,
     conversationHistory,
-    enabled: true,
+    enabled: !!props.conversationId,
   });
 
   const rightQuery = useCouncilMemberStream({
@@ -58,7 +58,7 @@ export default function MessageAndReply(props: Props) {
     question,
     conversationId: props.conversationId,
     conversationHistory,
-    enabled: true,
+    enabled: !!props.conversationId,
   });
 
   // Check if all council members are complete

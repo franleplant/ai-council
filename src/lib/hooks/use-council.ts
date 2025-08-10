@@ -225,7 +225,7 @@ export function useCouncilMemberStream({
   enabled?: boolean;
 }) {
   return useQuery({
-    queryKey: ['council-stream', member, question, conversationId, conversationHistory],
+    queryKey: ['council-stream', member, question, conversationId],
     queryFn: streamedQuery({
       queryFn: ({ signal }) => streamCouncilMemberData({ 
         member, 
@@ -321,7 +321,7 @@ export function useMediatorQuery({
   enabled?: boolean;
 }) {
   return useQuery({
-    queryKey: ['mediator-stream', question, councilResponses],
+    queryKey: ['mediator-stream', question],
     queryFn: streamedQuery({
       queryFn: ({ signal }) => streamMediatorData({ question, councilResponses, signal }),
     }),
