@@ -1,6 +1,8 @@
 "use client";
 
 import { useState, useRef, useEffect } from "react";
+import { useRouter } from 'next/navigation';
+import { uuidv7 } from 'uuidv7';
 import { ScrollArea } from "@/components/ui/scroll-area";
 import QuestionInput from "@/components/question-input";
 import MessageAndReply from "@/components/message-and-reply";
@@ -15,11 +17,25 @@ interface UserMessage {
 
 export interface Props {
   className?: string;
+  conversationId?: string; // Optional - if not provided, we're on the landing page
+  initialQuestion?: string | null; // Optional - auto-submit this question when component mounts
 }
 
-export default function ChatInterface({ className }: Props) {
-  const [messages, setMessages] = useState<Array<UserMessage>>([]);
+export default function ChatInterface({ className, conversationId, initialQuestion }: Props) {
+  // Initialize messages with the initial question if provided
+  const [messages, setMessages] = useState<Array<UserMessage>>(() => {
+    if (initialQuestion && conversationId) {
+      return [{
+        id: `user-${Date.now()}`,
+        text: initialQuestion,
+        date: new Date(),
+        type: 'user',
+      }];
+    }
+    return [];
+  });
   const scrollAreaRef = useRef<HTMLDivElement>(null);
+  const router = useRouter();
 
   // Auto-scroll to bottom when messages change
   useEffect(() => {
@@ -34,6 +50,15 @@ export default function ChatInterface({ className }: Props) {
   }, [messages]);
 
   const handleQuestionSubmit = (question: string) => {
+    // If we're on the landing page (no conversationId), navigate to a new conversation
+    if (!conversationId) {
+      const newConversationId = uuidv7();
+      // Store the question in localStorage to auto-submit on the conversation page
+      localStorage.setItem('pendingQuestion', question);
+      router.push(`/${newConversationId}`);
+      return;
+    }
+
     // Only add user message - council and mediator are derived from streaming queries
     const userMessage: UserMessage = {
       id: `user-${Date.now()}`,
