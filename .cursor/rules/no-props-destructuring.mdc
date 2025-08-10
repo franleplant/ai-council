@@ -1,0 +1,65 @@
+# No Props Destructuring
+
+## Rule: Never Destructure Props in React Components
+
+Always use the props object directly, never destructure it in the function signature.
+
+## ✅ CORRECT Pattern:
+
+```typescript
+export interface Props {
+  title: string;
+  count: number;
+  onSubmit: (data: string) => void;
+}
+
+export default function MyComponent(props: Props) {
+  return (
+    <div>
+      <h1>{props.title}</h1>
+      <p>Count: {props.count}</p>
+      <button onClick={() => props.onSubmit('data')}>
+        Submit
+      </button>
+    </div>
+  );
+}
+```
+
+## ❌ WRONG Pattern:
+
+```typescript
+// NEVER do this - no destructuring in function signature
+export default function MyComponent({ title, count, onSubmit }: Props) {
+  return (
+    <div>
+      <h1>{title}</h1>
+      <p>Count: {count}</p>
+      <button onClick={() => onSubmit('data')}>
+        Submit
+      </button>
+    </div>
+  );
+}
+```
+
+## Benefits of Using props Object:
+
+1. **Clarity** - Always clear what comes from props vs local state/variables
+2. **Consistency** - All components follow the same pattern
+3. **Refactoring** - Easier to see prop usage throughout the component
+4. **Debugging** - Clear separation between props and other variables
+5. **TypeScript** - Better IntelliSense when accessing props.propertyName
+
+## Required Component Structure:
+
+```typescript
+export interface Props {
+  // Define all props here
+}
+
+export default function MyComponent(props: Props) {
+  // Use props.propertyName throughout the component
+  // Never destructure props
+}
+```
