@@ -5,7 +5,6 @@ import { useCouncilMemberStream, useMediatorQuery } from "@/lib/hooks/use-counci
 import MarkdownRenderer from "@/components/markdown-renderer";
 import { Button } from "@/components/ui/button";
 import { ChevronDown, ChevronRight, Loader2 } from "lucide-react";
-import { conversationStore } from "@/lib/conversation-store";
 import { getModelForRole, getModelDisplayName } from "@/lib/config";
 
 interface Message {
@@ -18,6 +17,7 @@ interface Message {
 export interface Props {
   message: Message;
   conversationId?: string;
+  previousMessages?: Array<Message>;
 }
 
 export default function MessageAndReply(props: Props) {
@@ -32,17 +32,12 @@ export default function MessageAndReply(props: Props) {
 
   const question = props.message.text;
 
-  // Get conversation history for context (if conversationId provided)
-  // Only send last 3 exchanges (6 messages) to keep context manageable
-  const conversationHistory = props.conversationId ? 
-    conversationStore.getContextMessages(props.conversationId, 6) : [];
-
   // Stream all council members for this user message
   const leftQuery = useCouncilMemberStream({
     member: 'left',
     question,
     conversationId: props.conversationId,
-    conversationHistory,
+    previousMessages: props.previousMessages,
     enabled: !!props.conversationId,
   });
 
@@ -50,7 +45,7 @@ export default function MessageAndReply(props: Props) {
     member: 'middle',
     question,
     conversationId: props.conversationId,
-    conversationHistory,
+    previousMessages: props.previousMessages,
     enabled: !!props.conversationId,
   });
 
@@ -58,12 +53,28 @@ export default function MessageAndReply(props: Props) {
     member: 'right',
     question,
     conversationId: props.conversationId,
-    conversationHistory,
+    previousMessages: props.previousMessages,
     enabled: !!props.conversationId,
   });
 
-  // Check if all council members are complete
-  const areAllComplete = leftQuery.isSuccess && middleQuery.isSuccess && rightQuery.isSuccess;
+  // Check if all council members are complete - for streaming queries, we need to check if they've actually finished
+  // A streaming query is complete when it has data, is successful, and is not fetching (meaning the stream has ended)
+  const isStreamComplete = (query: typeof leftQuery) => {
+    // For streaming queries: data exists, query succeeded, and not currently fetching = stream completed
+    return query.data && query.data.length > 0 && query.isSuccess && !query.isFetching;
+  };
+  
+  const areAllComplete = isStreamComplete(leftQuery) && isStreamComplete(middleQuery) && isStreamComplete(rightQuery);
+  
+  // Debug logging to see what's happening
+  if (typeof window !== 'undefined') {
+    console.log('Stream completion status:', {
+      left: { hasData: !!leftQuery.data?.length, isSuccess: leftQuery.isSuccess, isFetching: leftQuery.isFetching, isComplete: isStreamComplete(leftQuery) },
+      middle: { hasData: !!middleQuery.data?.length, isSuccess: middleQuery.isSuccess, isFetching: middleQuery.isFetching, isComplete: isStreamComplete(middleQuery) },
+      right: { hasData: !!rightQuery.data?.length, isSuccess: rightQuery.isSuccess, isFetching: rightQuery.isFetching, isComplete: isStreamComplete(rightQuery) },
+      areAllComplete
+    });
+  }
 
   // Build council responses for mediator
   const councilResponses = areAllComplete ? [
@@ -72,32 +83,14 @@ export default function MessageAndReply(props: Props) {
     { member: 'right' as const, content: rightQuery.data?.join('') || '', timestamp: props.message.date },
   ] : [];
 
-  // Store assistant responses in conversation store when they complete
-  if (leftQuery.isSuccess && leftQuery.data && props.conversationId) {
-    const content = leftQuery.data.join('');
-    if (content) {
-      conversationStore.addAssistantMessage(props.conversationId, `assistant-left-${props.message.id}`, content, 'left');
-    }
-  }
-  if (middleQuery.isSuccess && middleQuery.data && props.conversationId) {
-    const content = middleQuery.data.join('');
-    if (content) {
-      conversationStore.addAssistantMessage(props.conversationId, `assistant-middle-${props.message.id}`, content, 'middle');
-    }
-  }
-  if (rightQuery.isSuccess && rightQuery.data && props.conversationId) {
-    const content = rightQuery.data.join('');
-    if (content) {
-      conversationStore.addAssistantMessage(props.conversationId, `assistant-right-${props.message.id}`, content, 'right');
-    }
-  }
-
   // Stream mediator response when council is complete
   const mediatorQuery = useMediatorQuery({
     question,
     councilResponses,
     enabled: areAllComplete,
   });
+
+  // No need to store anything - TanStack Query cache is our source of truth
 
   const councilMembers = [
     { 

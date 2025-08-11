@@ -1,6 +1,6 @@
 "use client";
 
-import { useMutation, useQuery, experimental_streamedQuery as streamedQuery } from "@tanstack/react-query";
+import { useMutation, useQuery, useQueryClient, experimental_streamedQuery as streamedQuery } from "@tanstack/react-query";
 import type { CouncilResponse } from "@/types";
 import type { CouncilMember } from "@/lib/config";
 
@@ -215,15 +215,38 @@ export function useCouncilMemberStream({
   member,
   question,
   conversationId,
-  conversationHistory = [],
+  previousMessages = [],
   enabled = false
 }: {
   member: CouncilMember;
   question: string;
   conversationId?: string;
-  conversationHistory?: Array<{ role: 'user' | 'assistant'; content: string; }>;
+  previousMessages?: Array<{ id: string; text: string; date: Date; type: 'user'; }>;
   enabled?: boolean;
 }) {
+  const queryClient = useQueryClient();
+  
+  // Build conversation history from previous messages and ONLY this member's cached responses
+  const conversationHistory: Array<{ role: 'user' | 'assistant'; content: string; }> = [];
+  
+  for (const prevMessage of previousMessages) {
+    // Add the user message
+    conversationHistory.push({
+      role: 'user',
+      content: prevMessage.text
+    });
+    
+    // Add ONLY this member's cached response for this previous message
+    const queryKey = ['council-stream', member, prevMessage.text, conversationId];
+    const cachedData = queryClient.getQueryData(queryKey) as Array<string> | undefined;
+    if (cachedData && cachedData.length > 0) {
+      conversationHistory.push({
+        role: 'assistant',
+        content: cachedData.join('')
+      });
+    }
+  }
+
   return useQuery({
     queryKey: ['council-stream', member, question, conversationId],
     queryFn: streamedQuery({

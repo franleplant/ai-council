@@ -86,12 +86,24 @@ class ConversationStore {
     const messages = this.getMessages(conversationId);
     
     // Get the last N messages, excluding the current user message being processed
-    const contextMessages = messages.slice(-limit).map(msg => ({
+    // We exclude the last message if it's a user message (the current one being processed)
+    let contextMessages = messages;
+    if (messages.length > 0 && messages[messages.length - 1].role === 'user') {
+      contextMessages = messages.slice(0, -1); // Exclude the last user message
+    }
+    
+    const result = contextMessages.slice(-limit).map(msg => ({
       role: msg.role,
       content: msg.content,
     }));
 
-    return contextMessages;
+    console.log(`Getting context for conversation ${conversationId}:`, {
+      totalMessages: messages.length,
+      contextMessages: result.length,
+      context: result
+    });
+
+    return result;
   }
 
   // Clear conversation (for testing/debugging)

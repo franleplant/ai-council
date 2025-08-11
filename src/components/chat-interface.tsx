@@ -6,7 +6,6 @@ import { uuidv7 } from 'uuidv7';
 import { ScrollArea } from "@/components/ui/scroll-area";
 import QuestionInput from "@/components/question-input";
 import MessageAndReply from "@/components/message-and-reply";
-import { conversationStore } from "@/lib/conversation-store";
 
 // Only store user messages - everything else is derived
 interface UserMessage {
@@ -38,8 +37,7 @@ export default function ChatInterface(props: Props) {
           type: 'user',
         };
         
-        // Add to conversation store
-        conversationStore.addUserMessage(props.conversationId, messageId, pendingQuestion);
+        // No need to store - using component state as source of truth
         
         return [userMessage];
       }
@@ -80,8 +78,7 @@ export default function ChatInterface(props: Props) {
       type: 'user',
     };
 
-    // Add to conversation store
-    conversationStore.addUserMessage(props.conversationId, messageId, question);
+    // No need to store - using component state as source of truth
 
     setMessages(prev => [...prev, userMessage]);
   };
@@ -112,11 +109,12 @@ export default function ChatInterface(props: Props) {
                   </div>
                 </div>
               ) : (
-                messages.map((message) => (
+                messages.map((message, index) => (
                   <MessageAndReply 
                     key={message.id} 
                     message={message} 
                     conversationId={props.conversationId}
+                    previousMessages={messages.slice(0, index)} // Pass previous messages for context
                   />
                 ))
               )}
