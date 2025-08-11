@@ -187,7 +187,21 @@ async function* streamCouncilMemberData({
       for (const line of lines) {
         if (line.startsWith('data: ')) {
           try {
-            const data: StreamData = JSON.parse(line.slice(6));
+            const jsonString = line.slice(6);
+            console.log('Parsing streaming line:', { line, jsonString });
+            
+            if (!jsonString.trim()) {
+              console.log('Empty JSON string, skipping');
+              continue;
+            }
+            
+            const data: StreamData = JSON.parse(jsonString);
+            console.log('Parsed streaming data:', { data, type: data?.type });
+            
+            if (!data || typeof data !== 'object') {
+              console.error('Invalid data object:', data);
+              continue;
+            }
             
             switch (data.type) {
               case 'content':
@@ -198,10 +212,20 @@ async function* streamCouncilMemberData({
               case 'complete':
                 return; // End the stream
               case 'error':
-                throw new Error(data.error || 'Unknown streaming error');
+                const errorMessage = data.error || 'Unknown streaming error';
+                console.error('Council member streaming error received:', { data, errorMessage });
+                throw new Error(errorMessage);
+              default:
+                console.log('Unknown data type:', data.type);
             }
           } catch (e) {
-            console.error('Error parsing streaming data:', e);
+            console.error('Error parsing streaming data:', { 
+              error: e, 
+              line, 
+              jsonString: line.slice(6),
+              member 
+            });
+            // Don't throw here - continue processing other lines
           }
         }
       }
@@ -240,11 +264,29 @@ export function useCouncilMemberStream({
     const queryKey = ['council-stream', member, prevMessage.text, conversationId];
     const cachedData = queryClient.getQueryData(queryKey) as Array<string> | undefined;
     if (cachedData && cachedData.length > 0) {
+      const assistantContent = cachedData.join('');
       conversationHistory.push({
         role: 'assistant',
-        content: cachedData.join('')
+        content: assistantContent
+      });
+      console.log(`Added ${member} history:`, { 
+        queryKey, 
+        contentLength: assistantContent.length,
+        preview: assistantContent.slice(0, 100) + '...'
       });
     }
+  }
+  
+  if (conversationHistory.length > 0) {
+    console.log(`${member} conversation history:`, {
+      member,
+      historyLength: conversationHistory.length,
+      conversationHistory: conversationHistory.map(msg => ({
+        role: msg.role,
+        contentLength: msg.content.length,
+        preview: msg.content.slice(0, 50) + '...'
+      }))
+    });
   }
 
   return useQuery({

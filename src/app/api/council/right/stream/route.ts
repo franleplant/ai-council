@@ -20,6 +20,14 @@ export async function POST(request: NextRequest) {
       { role: 'user', content: question }
     ];
 
+    // Debug logging
+    console.log('Right council member API call:', {
+      model,
+      messageCount: messages.length,
+      conversationHistoryLength: conversationHistory.length,
+      question: question.slice(0, 50) + '...'
+    });
+
     const stream = await openRouterClient.generateStreamResponse(model, messages, {
       temperature: 0.7,
       maxTokens: 1500
@@ -55,9 +63,12 @@ export async function POST(request: NextRequest) {
           
           controller.close();
         } catch (error) {
+          console.error('Right council streaming error:', error);
+          const errorMessage = error instanceof Error ? error.message : 'Unknown error';
           const errorData = JSON.stringify({
             type: 'error',
-            error: error instanceof Error ? error.message : 'Unknown error'
+            error: errorMessage,
+            details: error instanceof Error ? error.stack : undefined
           });
           controller.enqueue(encoder.encode(`data: ${errorData}\n\n`));
           controller.close();
